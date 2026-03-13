@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Submit Complaint — CampusVoice</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .submit-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  /* FORM CARD */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .form-card-header {
+    background: var(--navy);
+    padding: 24px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .form-card-header::after {
+    content: '';
+    position: absolute;
+    right: -40px; bottom: -40px;
+    width: 160px; height: 160px;
+    background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .form-card-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 4px;
+  }
+
+  .form-card-sub { font-size: 13px; color: rgba(255,255,255,0.55); }
+
+  .form-card-body { padding: 28px; }
+
+  /* STEP INDICATOR */
+  .step-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 32px;
+    position: relative;
+  }
+
+  .step-indicator::before {
+    content: '';
+    position: absolute;
+    top: 18px; left: 18px; right: 18px;
+    height: 2px;
+    background: var(--border);
+    z-index: 0;
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    transition: all 0.3s;
+  }
+
+  .step.active .step-num { background: var(--navy); border-color: var(--navy); color: white; }
+  .step.done .step-num { background: var(--green); border-color: var(--green); color: white; }
+
+  .step-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: center;
+    letter-spacing: 0.3px;
+  }
+
+  .step.active .step-label { color: var(--navy); }
+  .step.done .step-label { color: var(--green); }
+
+  /* STEP PROGRESS LINE */
+  .step-line {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    position: relative;
+    z-index: 0;
+    margin-bottom: 24px;
+  }
+
+  /* FORM SECTIONS */
+  .form-section { display: none; }
+  .form-section.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* CATEGORY PICKER */
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .cat-btn {
+    border: 1.5px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    padding: 12px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cat-btn:hover { border-color: var(--navy); background: var(--navy-muted); }
+  .cat-btn.active { border-color: var(--navy); background: var(--navy); color: white; }
+
+  .cat-btn-icon { font-size: 22px; }
+  .cat-btn-label { font-size: 12px; font-weight: 600; }
+  .cat-btn.active .cat-btn-label { color: white; }
+
+  /* FILE UPLOAD */
+  .file-drop {
+    border: 2px dashed var(--border-mid);
+    border-radius: var(--radius-sm);
+    padding: 28px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--bg);
+  }
+
+  .file-drop:hover { border-color: var(--navy); background: var(--navy-muted); }
+  .file-drop.dragover { border-color: var(--accent); background: var(--accent-light); }
+
+  .file-drop-icon { font-size: 32px; margin-bottom: 10px; }
+  .file-drop-text { font-size: 14px; color: var(--text-mid); }
+  .file-drop-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  /* PRIORITY SELECTOR */
+  .priority-row { display: flex; gap: 10px; }
+
+  .priority-btn {
+    flex: 1;
+    border: 1.5px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface);
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .priority-btn:hover { border-color: var(--navy); }
+
+  .priority-btn[data-p="low"].active { border-color: var(--green); background: var(--green-light); color: var(--green); }
+  .priority-btn[data-p="medium"].active { border-color: var(--amber); background: var(--amber-light); color: var(--amber); }
+  .priority-btn[data-p="high"].active { border-color: var(--red); background: var(--red-light); color: var(--red); }
+
+  /* FORM NAV */
+  .form-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    margin-top: 28px;
+  }
+
+  /* SUCCESS STATE */
+  .success-state {
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .success-icon {
+    width: 80px; height: 80px;
+    background: var(--green-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 24px;
+  }
+
+  .success-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 10px;
+  }
+
+  .success-id {
+    display: inline-block;
+    background: var(--navy);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 10px 24px;
+    border-radius: var(--radius-sm);
+    margin: 16px 0 24px;
+    font-family: var(--font-display);
+  }
+
+  /* SIDEBAR */
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .info-card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+
+  .info-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+
+  .info-item:last-child { margin-bottom: 0; }
+
+  .info-item-icon {
+    width: 30px; height: 30px;
+    border-radius: var(--radius-xs);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+    background: var(--navy-muted);
+  }
+
+  .info-item-text { font-size: 13px; color: var(--text-mid); line-height: 1.5; }
+  .info-item-text strong { display: block; font-weight: 600; color: var(--navy); margin-bottom: 1px; font-size: 13px; }
+
+  .timeline-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    position: relative;
+    padding-bottom: 16px;
+  }
+
+  .timeline-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 14px; top: 28px;
+    width: 2px;
+    height: calc(100% - 14px);
+    background: var(--border);
+  }
+
+  .timeline-dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--bg2);
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    z-index: 1;
+  }
+
+  .timeline-content { font-size: 13px; color: var(--text-mid); padding-top: 4px; }
+  .timeline-content strong { display: block; font-weight: 600; color: var(--navy); }
+
+  @media (max-width: 960px) {
+    .submit-layout { grid-template-columns: 1fr; }
+    .category-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="nav-logo" href="index.html">
+    <div class="nav-logo-mark">
+      <svg width="20" height="20" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+    </div>
+    <div class="nav-logo-text">CampusVoice<small>Complaint Portal</small></div>
+  </a>
+  <div class="nav-links">
+    <a class="nav-link" href="dashboard.html">Dashboard</a>
+    <a class="nav-link active" href="submit.html">New Complaint</a>
+    <a class="nav-link" href="track.html">Track Status</a>
+  </div>
+  <div class="nav-user">
+    <span style="font-size:13px;color:var(--text-muted)">Alex Johnson</span>
+    <div class="nav-avatar">AJ</div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <div class="page-eyebrow">Complaint Portal</div>
+    <div class="page-title">Submit a Complaint</div>
+    <div class="page-sub">Fill in the form below. All complaints are reviewed within 48 hours.</div>
+  </div>
+
+  <div class="submit-layout">
+    <!-- MAIN FORM -->
+    <div class="form-card">
+      <div class="form-card-header">
+        <div class="form-card-title">Complaint Details</div>
+        <div class="form-card-sub">Provide accurate information to help us resolve your issue faster</div>
+      </div>
+
+      <div class="form-card-body">
+        <!-- STEP INDICATOR -->
+        <div class="step-indicator">
+          <div class="step active" id="step1">
+            <div class="step-num">1</div>
+            <div class="step-label">Category</div>
+          </div>
+          <div class="step" id="step2">
+            <div class="step-num">2</div>
+            <div class="step-label">Details</div>
+          </div>
+          <div class="step" id="step3">
+            <div class="step-num">3</div>
+            <div class="step-label">Evidence</div>
+          </div>
+          <div class="step" id="step4">
+            <div class="step-num">4</div>
+            <div class="step-label">Review</div>
+          </div>
+        </div>
+
+        <!-- SECTION 1: CATEGORY -->
+        <div class="form-section active" id="section1">
+          <div class="form-group">
+            <label class="form-label">Select Category <span class="req">*</span></label>
+            <div class="category-grid" id="categoryGrid">
+              <div class="cat-btn" onclick="selectCat('Academic', this)">
+                <div class="cat-btn-icon">📚</div>
+                <div class="cat-btn-label">Academic</div>
+              </div>
+              <div class="cat-btn" onclick="selectCat('Infrastructure', this)">
+                <div class="cat-btn-icon">🏗️</div>
+                <div class="cat-btn-label">Infrastructure</div>
+              </div>
+              <div class="cat-btn" onclick="selectCat('Canteen', this)">
+                <div class="cat-btn-icon">🍽️</div>
+                <div class="cat-btn-label">Canteen</div>
+              </div>
+              <div class="cat-btn" onclick="selectCat('Hostel', this)">
+                <div class="cat-btn-icon">🏠</div>
+                <div class="cat-btn-label">Hostel</div>
+              </div>
+              <div class="cat-btn" onclick="selectCat('Facilities', this)">
+                <div class="cat-btn-icon">🏋️</div>
+                <div class="cat-btn-label">Facilities</div>
+              </div>
+              <div class="cat-btn" onclick="selectCat('Administration', this)">
+                <div class="cat-btn-icon">🏛️</div>
+                <div class="cat-btn-label">Admin</div>
+              </div>
+              <div class="cat-btn" onclick="selectCat('IT & Tech', this)">
+                <div class="cat-btn-icon">💻</div>
+                <div class="cat-btn-label">IT & Tech</div>
+              </div>
+              <div class="cat-btn" onclick="selectCat('Safety', this)">
+                <div class="cat-btn-icon">🛡️</div>
+                <div class="cat-btn-label">Safety</div>
+              </div>
+              <div class="cat-btn" onclick="selectCat('Other', this)">
+                <div class="cat-btn-icon">📝</div>
+                <div class="cat-btn-label">Other</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Priority Level <span class="req">*</span></label>
+            <div class="priority-row">
+              <div class="priority-btn" data-p="low" onclick="selectPriority(this)">🟢 Low</div>
+              <div class="priority-btn" data-p="medium" onclick="selectPriority(this)">🟡 Medium</div>
+              <div class="priority-btn" data-p="high" onclick="selectPriority(this)">🔴 High / Urgent</div>
+            </div>
+          </div>
+
+          <div class="form-nav">
+            <span></span>
+            <button class="btn btn-primary" onclick="nextStep(2)">
+              Next — Details
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- SECTION 2: DETAILS -->
+        <div class="form-section" id="section2">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Your Name <span class="req">*</span></label>
+              <input class="form-control" type="text" value="Alex Johnson" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Roll Number <span class="req">*</span></label>
+              <input class="form-control" type="text" value="CS2021047" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Department <span class="req">*</span></label>
+              <select class="form-control">
+                <option selected>Computer Science</option>
+                <option>Electronics</option>
+                <option>Mechanical</option>
+                <option>Civil</option>
+                <option>Business</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Year of Study</label>
+              <select class="form-control">
+                <option>1st Year</option>
+                <option>2nd Year</option>
+                <option selected>3rd Year</option>
+                <option>4th Year</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Complaint Title <span class="req">*</span></label>
+            <input class="form-control" type="text" placeholder="Brief, clear title (e.g. 'Wi-Fi down in Lab 3')" id="titleInput" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Detailed Description <span class="req">*</span></label>
+            <textarea class="form-control" placeholder="Describe the issue in detail. Include location, time, frequency, and any impact it has on your studies or safety…" style="min-height:150px" id="descInput"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Location / Venue</label>
+              <input class="form-control" type="text" placeholder="e.g. Block A, Room 204" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date of Incident</label>
+              <input class="form-control" type="date" />
+            </div>
+          </div>
+
+          <div class="form-nav">
+            <button class="btn btn-ghost" onclick="nextStep(1)">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              Back
+            </button>
+            <button class="btn btn-primary" onclick="nextStep(3)">
+              Next — Evidence
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- SECTION 3: EVIDENCE -->
+        <div class="form-section" id="section3">
+          <div class="form-group">
+            <label class="form-label">Attach Evidence (Optional)</label>
+            <div class="file-drop" onclick="document.getElementById('fileInput').click()" ondragover="this.classList.add('dragover');event.preventDefault()" ondragleave="this.classList.remove('dragover')" ondrop="this.classList.remove('dragover');event.preventDefault()">
+              <div class="file-drop-icon">📎</div>
+              <div class="file-drop-text">Drop files here or <strong style="color:var(--navy)">browse</strong></div>
+              <div class="file-drop-sub">PNG, JPG, PDF up to 10MB</div>
+              <input type="file" id="fileInput" style="display:none" multiple accept=".jpg,.jpeg,.png,.pdf" onchange="showFiles(this.files)" />
+            </div>
+            <div id="fileList" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Anonymous Submission</label>
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-mid)">
+              <input type="checkbox" style="width:16px;height:16px;accent-color:var(--navy)" />
+              Submit this complaint anonymously (your identity will be hidden from department staff, but not from senior admin)
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Contact Preference</label>
+            <select class="form-control">
+              <option>Email me updates</option>
+              <option>In-app notifications only</option>
+              <option>Phone call for urgent updates</option>
+            </select>
+          </div>
+
+          <div class="form-nav">
+            <button class="btn btn-ghost" onclick="nextStep(2)">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              Back
+            </button>
+            <button class="btn btn-primary" onclick="nextStep(4)">
+              Review Complaint
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- SECTION 4: REVIEW & SUBMIT -->
+        <div class="form-section" id="section4">
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:20px;margin-bottom:24px">
+            <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:14px">Review Your Complaint</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div>
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:2px">Category</div>
+                <div style="font-size:14px;font-weight:600;color:var(--navy)" id="review-category">—</div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:2px">Priority</div>
+                <div style="font-size:14px;font-weight:600;color:var(--navy)" id="review-priority">—</div>
+              </div>
+              <div style="grid-column:1/-1">
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:2px">Title</div>
+                <div style="font-size:14px;font-weight:600;color:var(--navy)" id="review-title">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:var(--amber-light);border:1px solid rgba(181,112,10,0.2);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:24px;font-size:13px;color:var(--amber);line-height:1.5">
+            ⚠️ By submitting, you confirm that this complaint is accurate and truthful. False complaints may result in disciplinary action per university policy.
+          </div>
+
+          <div class="form-nav">
+            <button class="btn btn-ghost" onclick="nextStep(3)">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              Back
+            </button>
+            <button class="btn btn-accent" onclick="submitComplaint()" style="padding:12px 28px">
+              ✅ Submit Complaint
+            </button>
+          </div>
+        </div>
+
+        <!-- SUCCESS -->
+        <div class="form-section" id="sectionSuccess">
+          <div class="success-state">
+            <div class="success-icon">✅</div>
+            <div class="success-title">Complaint Submitted!</div>
+            <p style="color:var(--text-muted);font-size:14px;margin-bottom:16px">Your complaint has been received and assigned a tracking number.</p>
+            <div class="success-id" id="successId">CV-2024-008</div>
+            <p style="color:var(--text-muted);font-size:13px;margin-bottom:28px">Save this ID to track your complaint status. You'll also receive an email confirmation shortly.</p>
+            <div style="display:flex;gap:12px;justify-content:center">
+              <a href="track.html" class="btn btn-primary">Track Status</a>
+              <a href="dashboard.html" class="btn btn-ghost">Go to Dashboard</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div>
+      <div class="info-card">
+        <div class="info-card-title">How It Works</div>
+        <div class="timeline-item">
+          <div class="timeline-dot">1</div>
+          <div class="timeline-content"><strong>Submit Complaint</strong>Fill in category, details & evidence</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot">2</div>
+          <div class="timeline-content"><strong>Auto-Assignment</strong>Routed to relevant department</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot">3</div>
+          <div class="timeline-content"><strong>Review & Action</strong>Admin reviews within 48 hours</div>
+        </div>
+        <div class="timeline-item" style="padding-bottom:0">
+          <div class="timeline-dot" style="background:var(--green-light);border-color:var(--green)">✓</div>
+          <div class="timeline-content"><strong>Resolution</strong>You're notified when resolved</div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-card-title">Tips for Good Complaints</div>
+        <div class="info-item">
+          <div class="info-item-icon">📍</div>
+          <div class="info-item-text"><strong>Be specific</strong>Include location, time, and who was affected</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-icon">📷</div>
+          <div class="info-item-text"><strong>Add evidence</strong>Photos or documents speed up resolution</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-icon">🔁</div>
+          <div class="info-item-text"><strong>Follow up</strong>Use your tracking ID to check status anytime</div>
+        </div>
+      </div>
+
+      <div class="info-card" style="background:var(--navy);border-color:var(--navy)">
+        <div style="font-size:13px;color:rgba(255,255,255,0.5);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">Need Urgent Help?</div>
+        <p style="font-size:13px;color:rgba(255,255,255,0.65);line-height:1.6;margin-bottom:14px">For safety emergencies, contact campus security immediately.</p>
+        <a href="tel:+1800000000" class="btn btn-accent btn-sm" style="width:100%;justify-content:center">📞 Campus Security</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+let currentStep = 1;
+let selectedCat = '';
+let selectedPriority = '';
+
+function nextStep(n) {
+  if (n === 2 && !selectedCat) { showToast('Please select a category', 'error'); return; }
+  if (n === 2 && !selectedPriority) { showToast('Please select a priority', 'error'); return; }
+  if (n === 4) {
+    document.getElementById('review-category').textContent = selectedCat || '—';
+    document.getElementById('review-priority').textContent = capitalize(selectedPriority) || '—';
+    document.getElementById('review-title').textContent = document.getElementById('titleInput')?.value || '—';
+  }
+
+  document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.step').forEach((s, i) => {
+    s.classList.remove('active', 'done');
+    if (i + 1 < n) s.classList.add('done');
+    if (i + 1 === n) s.classList.add('active');
+  });
+
+  const section = document.getElementById(`section${n}`);
+  if (section) { section.classList.add('active'); currentStep = n; }
+  window.scrollTo({ top: 200, behavior: 'smooth' });
+}
+
+function selectCat(name, el) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedCat = name;
+}
+
+function selectPriority(el) {
+  document.querySelectorAll('.priority-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedPriority = el.dataset.p;
+}
+
+function showFiles(files) {
+  const list = document.getElementById('fileList');
+  list.innerHTML = [...files].map(f => `
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-xs);padding:6px 12px;font-size:12px;color:var(--text-mid);display:flex;align-items:center;gap:6px">
+      📄 ${f.name}
+    </div>
+  `).join('');
+}
+
+async function submitComplaint() {
+  const title = document.getElementById('titleInput')?.value;
+  if (!title) { showToast('Please enter a complaint title', 'error'); nextStep(2); return; }
+
+  showToast('Submitting your complaint…');
+
+  try {
+    const res = await fetch('http://localhost:5000/api/complaints', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, category: selectedCat, priority: selectedPriority, student_name: 'Alex Johnson', roll_no: 'CS2021047' })
+    });
+    const data = await res.json();
+    document.getElementById('successId').textContent = data.id || 'CV-2024-008';
+  } catch(e) {
+    document.getElementById('successId').textContent = 'CV-2024-0' + (Math.floor(Math.random()*90)+10);
+  }
+
+  document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.step').forEach(s => s.classList.add('done'));
+  document.getElementById('sectionSuccess').classList.add('active');
+  showToast('Complaint submitted successfully!', 'success');
+}
+
+function capitalize(str) { return str ? str.charAt(0).toUpperCase() + str.slice(1) : ''; }
+
+function showToast(msg, type = '') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — CampusVoice</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { background: var(--bg2); }
+
+  /* ADMIN HEADER */
+  .admin-header {
+    background: var(--navy);
+    padding: 0 36px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .admin-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+
+  .admin-logo-text {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .admin-logo-text small {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .admin-nav { display: flex; gap: 4px; }
+
+  .admin-nav a {
+    color: rgba(255,255,255,0.55);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition: all 0.18s;
+  }
+
+  .admin-nav a:hover { background: rgba(255,255,255,0.08); color: white; }
+  .admin-nav a.active { background: rgba(255,255,255,0.12); color: white; }
+
+  .admin-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+  }
+
+  .admin-avatar {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+  }
+
+  /* LAYOUT */
+  .admin-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: calc(100vh - 64px);
+  }
+
+  /* SIDEBAR */
+  .admin-sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+  }
+
+  .sidebar-section { margin-bottom: 28px; }
+
+  .sidebar-section-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    padding: 0 20px;
+    margin-bottom: 8px;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all 0.18s;
+    text-decoration: none;
+    border-left: 3px solid transparent;
+  }
+
+  .sidebar-item:hover { background: var(--navy-muted); color: var(--navy); }
+  .sidebar-item.active { background: var(--navy-muted); color: var(--navy); border-left-color: var(--navy); font-weight: 600; }
+
+  .sidebar-item-icon { font-size: 17px; width: 24px; text-align: center; }
+
+  .sidebar-badge {
+    margin-left: auto;
+    background: var(--red);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 100px;
+  }
+
+  /* MAIN CONTENT */
+  .admin-main { padding: 32px 36px; }
+
+  /* STATS ROW */
+  .admin-stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .astat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .astat-val {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 5px;
+  }
+
+  .astat-label { font-size: 12px; color: var(--text-muted); }
+  .astat-change { font-size: 11px; font-weight: 600; margin-top: 4px; }
+  .astat-change.up { color: var(--green); }
+  .astat-change.down { color: var(--red); }
+
+  /* TOOLBAR */
+  .toolbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .toolbar-search { position: relative; flex: 1; min-width: 200px; }
+  .toolbar-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+  .toolbar-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 13px 9px 36px;
+    font-size: 13px;
+    font-family: var(--font-body);
+    color: var(--text);
+    outline: none;
+  }
+  .toolbar-input:focus { border-color: var(--navy); }
+  .toolbar-input::placeholder { color: var(--text-muted); }
+
+  .filter-select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 32px 9px 12px;
+    font-size: 13px;
+    font-family: var(--font-body);
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238896a8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+  }
+
+  /* TABLE */
+  .admin-table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .admin-table th {
+    background: var(--bg2);
+    padding: 12px 18px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .admin-table td {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    vertical-align: middle;
+  }
+
+  .admin-table tr:last-child td { border-bottom: none; }
+
+  .admin-table tr:hover td { background: rgba(26,39,68,0.02); }
+
+  /* TABLE CELLS */
+  .td-id {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .td-title {
+    font-weight: 600;
+    color: var(--navy);
+    max-width: 220px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .td-student { color: var(--text-mid); font-size: 12px; }
+
+  .priority-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .priority-high { background: var(--red-light); color: var(--red); }
+  .priority-medium { background: var(--amber-light); color: var(--amber); }
+  .priority-low { background: var(--green-light); color: var(--green); }
+
+  /* ACTION BUTTONS */
+  .action-btns { display: flex; gap: 6px; }
+
+  .action-btn {
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    background: var(--surface);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-mid);
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+
+  .action-btn:hover { border-color: var(--navy); color: var(--navy); background: var(--navy-muted); }
+  .action-btn.resolve { border-color: var(--green); color: var(--green); }
+  .action-btn.resolve:hover { background: var(--green-light); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,20,0.5);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    animation: fadeIn 0.25s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .modal-header {
+    padding: 22px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .modal-close {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: var(--bg2);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+
+  .modal-close:hover { background: var(--red-light); color: var(--red); }
+
+  .modal-body { padding: 24px; }
+  .modal-footer { padding: 18px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+  /* PAGINATION */
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--bg2);
+  }
+
+  .pagination-info { font-size: 13px; color: var(--text-muted); }
+
+  .pagination-btns { display: flex; gap: 6px; }
+
+  .page-btn {
+    width: 32px; height: 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    background: var(--surface);
+    font-size: 13px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-mid);
+    transition: all 0.18s;
+  }
+
+  .page-btn:hover, .page-btn.active { background: var(--navy); color: white; border-color: var(--navy); }
+
+  @media (max-width: 1100px) {
+    .admin-stats { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media (max-width: 768px) {
+    .admin-layout { grid-template-columns: 1fr; }
+    .admin-sidebar { display: none; }
+    .admin-main { padding: 20px; }
+    .admin-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ADMIN HEADER -->
+<header class="admin-header">
+  <a class="admin-logo" href="index.html">
+    <div class="nav-logo-mark" style="width:36px;height:36px">
+      <svg width="18" height="18" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+    </div>
+    <div class="admin-logo-text">CampusVoice<small>Admin Panel</small></div>
+  </a>
+
+  <nav class="admin-nav">
+    <a href="#" class="active">Complaints</a>
+    <a href="#">Analytics</a>
+    <a href="#">Departments</a>
+    <a href="#">Settings</a>
+  </nav>
+
+  <div class="admin-user">
+    <span>Dr. Meera Iyer</span>
+    <div class="admin-avatar">MI</div>
+    <a href="index.html" style="color:rgba(255,255,255,0.4);font-size:12px;margin-left:8px;text-decoration:none">← Logout</a>
+  </div>
+</header>
+
+<div class="admin-layout">
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Queue</div>
+      <div class="sidebar-item active" onclick="filterByStatus('all')">
+        <span class="sidebar-item-icon">📋</span> All Complaints
+        <span class="sidebar-badge">7</span>
+      </div>
+      <div class="sidebar-item" onclick="filterByStatus('pending')">
+        <span class="sidebar-item-icon">⏳</span> Pending
+        <span class="sidebar-badge" style="background:var(--amber)">2</span>
+      </div>
+      <div class="sidebar-item" onclick="filterByStatus('in-progress')">
+        <span class="sidebar-item-icon">🔄</span> In Progress
+      </div>
+      <div class="sidebar-item" onclick="filterByStatus('resolved')">
+        <span class="sidebar-item-icon">✅</span> Resolved
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">By Category</div>
+      <div class="sidebar-item" onclick="filterByCat('Academic')"><span class="sidebar-item-icon">📚</span> Academic</div>
+      <div class="sidebar-item" onclick="filterByCat('Infrastructure')"><span class="sidebar-item-icon">🏗️</span> Infrastructure</div>
+      <div class="sidebar-item" onclick="filterByCat('Canteen')"><span class="sidebar-item-icon">🍽️</span> Canteen</div>
+      <div class="sidebar-item" onclick="filterByCat('IT & Tech')"><span class="sidebar-item-icon">💻</span> IT & Tech</div>
+      <div class="sidebar-item" onclick="filterByCat('Facilities')"><span class="sidebar-item-icon">🏋️</span> Facilities</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Priority</div>
+      <div class="sidebar-item" onclick="filterByPriority('high')"><span class="sidebar-item-icon">🔴</span> High Priority</div>
+      <div class="sidebar-item" onclick="filterByPriority('medium')"><span class="sidebar-item-icon">🟡</span> Medium</div>
+      <div class="sidebar-item" onclick="filterByPriority('low')"><span class="sidebar-item-icon">🟢</span> Low</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+    <!-- STATS -->
+    <div class="admin-stats">
+      <div class="astat">
+        <div class="astat-val">7</div>
+        <div class="astat-label">Total Complaints</div>
+        <div class="astat-change up">↑ 3 this week</div>
+      </div>
+      <div class="astat">
+        <div class="astat-val" style="color:var(--amber)">2</div>
+        <div class="astat-label">Awaiting Review</div>
+        <div class="astat-change" style="color:var(--amber)">Needs attention</div>
+      </div>
+      <div class="astat">
+        <div class="astat-val" style="color:#0064c8">3</div>
+        <div class="astat-label">In Progress</div>
+        <div class="astat-change" style="color:var(--text-muted)">Active cases</div>
+      </div>
+      <div class="astat">
+        <div class="astat-val" style="color:var(--green)">2</div>
+        <div class="astat-label">Resolved</div>
+        <div class="astat-change up">100% this month</div>
+      </div>
+      <div class="astat">
+        <div class="astat-val">2.4d</div>
+        <div class="astat-label">Avg. Resolution</div>
+        <div class="astat-change up">↓ 0.5d faster</div>
+      </div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div class="toolbar-search">
+        <svg class="toolbar-search-icon" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input class="toolbar-input" type="text" placeholder="Search complaints, students, IDs…" oninput="handleSearch(this.value)" />
+      </div>
+      <select class="filter-select" onchange="filterByStatus(this.value)">
+        <option value="all">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="in-progress">In Progress</option>
+        <option value="resolved">Resolved</option>
+      </select>
+      <select class="filter-select" onchange="filterByPriority(this.value)">
+        <option value="all">All Priority</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </select>
+      <select class="filter-select" onchange="filterByCat(this.value)">
+        <option value="all">All Categories</option>
+        <option>Academic</option>
+        <option>Infrastructure</option>
+        <option>Canteen</option>
+        <option>IT & Tech</option>
+        <option>Facilities</option>
+        <option>Administration</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="exportData()">⬇ Export</button>
+    </div>
+
+    <!-- TABLE -->
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Student</th>
+            <th>Category</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="complaintsTableBody"></tbody>
+      </table>
+      <div class="pagination">
+        <div class="pagination-info" id="paginationInfo">Showing 7 of 7 complaints</div>
+        <div class="pagination-btns">
+          <button class="page-btn">‹</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">›</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL: VIEW/RESPOND -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Complaint Details</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+let complaints = [
+  { id:'CV-2024-007', title:'Wi-Fi not working in Hostel Block D', student:'Alex Johnson', rollNo:'CS2021047', dept:'IT Department', category:'IT & Tech', priority:'high', status:'in-progress', date:'Dec 12, 2024', desc:'The Wi-Fi has been completely non-functional in Hostel Block D since December 10th.' },
+  { id:'CV-2024-006', title:'Canteen food quality degraded significantly', student:'Priya Singh', rollNo:'ME2022013', dept:'Administration', category:'Canteen', priority:'medium', status:'pending', date:'Dec 10, 2024', desc:'Food quality has severely degraded over two weeks with reports of food poisoning.' },
+  { id:'CV-2024-005', title:'Professor absent for 3 consecutive classes', student:'Rahul Nair', rollNo:'CS2021034', dept:'CS Department', category:'Academic', priority:'high', status:'in-progress', date:'Dec 8, 2024', desc:'Prof. Sharma absent for CS301 without substitute for 3 consecutive weeks.' },
+  { id:'CV-2024-004', title:'Sports equipment damaged in gymnasium', student:'Ananya Rao', rollNo:'EC2022008', dept:'Sports Dept.', category:'Facilities', priority:'low', status:'resolved', date:'Dec 5, 2024', desc:'Multiple treadmills broken with one machine having a dangerous sharp edge.' },
+  { id:'CV-2024-003', title:'Library AC not working – 2nd floor', student:'Kiran Mehta', rollNo:'CS2020056', dept:'Maintenance', category:'Infrastructure', priority:'medium', status:'in-progress', date:'Dec 2, 2024', desc:'AC non-functional for 10 days making the library unusable.' },
+  { id:'CV-2024-002', title:'Scholarship portal login issue', student:'Sneha Patel', rollNo:'BA2022091', dept:'Finance Dept.', category:'Academic', priority:'medium', status:'resolved', date:'Nov 28, 2024', desc:'Unable to login to scholarship portal before renewal deadline.' },
+  { id:'CV-2024-001', title:'Parking allotment issue for 3rd year students', student:'Varun Kumar', rollNo:'CE2021022', dept:'Admin Office', category:'Administration', priority:'low', status:'pending', date:'Nov 20, 2024', desc:'3rd year students not allotted parking passes and portal link is broken.' },
+];
+
+let filtered = [...complaints];
+let searchQ = '', statusF = 'all', priorityF = 'all', catF = 'all';
+
+function applyFilters() {
+  filtered = complaints.filter(c => {
+    const q = searchQ.toLowerCase();
+    const matchQ = !q || c.id.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || c.student.toLowerCase().includes(q);
+    const matchS = statusF === 'all' || c.status === statusF;
+    const matchP = priorityF === 'all' || c.priority === priorityF;
+    const matchC = catF === 'all' || c.category === catF;
+    return matchQ && matchS && matchP && matchC;
+  });
+  renderTable();
+}
+
+function handleSearch(v) { searchQ = v; applyFilters(); }
+function filterByStatus(v) { statusF = v; applyFilters(); document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active')); }
+function filterByPriority(v) { priorityF = v; applyFilters(); }
+function filterByCat(v) { catF = v; applyFilters(); }
+
+function renderTable() {
+  const tbody = document.getElementById('complaintsTableBody');
+  document.getElementById('paginationInfo').textContent = `Showing ${filtered.length} of ${complaints.length} complaints`;
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:48px;color:var(--text-muted)">No complaints match your filters.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(c => `
+    <tr>
+      <td class="td-id">${c.id}</td>
+      <td class="td-title" title="${c.title}">${c.title}</td>
+      <td>
+        <div style="font-size:13px;font-weight:500;color:var(--navy)">${c.student}</div>
+        <div class="td-student">${c.rollNo}</div>
+      </td>
+      <td><span style="font-size:12px;color:var(--text-mid)">${c.category}</span></td>
+      <td><span class="priority-pill priority-${c.priority}">${capitalize(c.priority)}</span></td>
+      <td><span class="badge badge-${c.status}">${statusLabel(c.status)}</span></td>
+      <td style="font-size:12px;color:var(--text-muted);white-space:nowrap">${c.date}</td>
+      <td>
+        <div class="action-btns">
+          <button class="action-btn" onclick="openDetail('${c.id}')">View</button>
+          <button class="action-btn" onclick="openRespond('${c.id}')">Respond</button>
+          ${c.status !== 'resolved' ? `<button class="action-btn resolve" onclick="resolveComplaint('${c.id}')">✓ Resolve</button>` : ''}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function openDetail(id) {
+  const c = complaints.find(x => x.id === id);
+  document.getElementById('modalTitle').textContent = c.id + ' — Details';
+  document.getElementById('modalBody').innerHTML = `
+    <div style="margin-bottom:16px">
+      <div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--navy);margin-bottom:10px">${c.title}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+        <span class="badge badge-${c.status}">${statusLabel(c.status)}</span>
+        <span class="priority-pill priority-${c.priority}">${capitalize(c.priority)}</span>
+        <span class="tag">${c.category}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;background:var(--bg);border-radius:var(--radius-sm);padding:16px">
+        <div><div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">Student</div><div style="font-size:14px;font-weight:600;color:var(--navy)">${c.student} (${c.rollNo})</div></div>
+        <div><div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">Department</div><div style="font-size:14px;font-weight:600;color:var(--navy)">${c.dept}</div></div>
+        <div><div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">Submitted</div><div style="font-size:14px;font-weight:600;color:var(--navy)">${c.date}</div></div>
+        <div><div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">Category</div><div style="font-size:14px;font-weight:600;color:var(--navy)">${c.category}</div></div>
+      </div>
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px">Description</div>
+      <p style="font-size:14px;color:var(--text-mid);line-height:1.7">${c.desc}</p>
+    </div>
+  `;
+  document.getElementById('modalFooter').innerHTML = `
+    <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+    <button class="btn btn-primary" onclick="openRespond('${id}')">Respond to Student</button>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openRespond(id) {
+  const c = complaints.find(x => x.id === id);
+  document.getElementById('modalTitle').textContent = 'Respond to ' + c.id;
+  document.getElementById('modalBody').innerHTML = `
+    <div style="background:var(--bg);border-radius:var(--radius-sm);padding:14px;margin-bottom:18px">
+      <div style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:4px">${c.title}</div>
+      <div style="font-size:12px;color:var(--text-muted)">${c.student} · ${c.category}</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Update Status</label>
+      <select class="form-control" id="newStatus">
+        <option value="pending" ${c.status==='pending'?'selected':''}>Pending</option>
+        <option value="in-progress" ${c.status==='in-progress'?'selected':''}>In Progress</option>
+        <option value="resolved" ${c.status==='resolved'?'selected':''}>Resolved</option>
+        <option value="closed">Closed</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Assign Department</label>
+      <select class="form-control">
+        <option selected>${c.dept}</option>
+        <option>IT Department</option>
+        <option>Maintenance</option>
+        <option>Administration</option>
+        <option>Finance Dept.</option>
+        <option>CS Department</option>
+        <option>Sports Dept.</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Response Message <span class="req">*</span></label>
+      <textarea class="form-control" placeholder="Write your response to the student. Be specific about actions taken and expected timeline…" style="min-height:130px" id="responseText"></textarea>
+    </div>
+    <div class="form-group" style="margin-bottom:0">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--text-mid)">
+        <input type="checkbox" style="accent-color:var(--navy)" checked />
+        Send email notification to student
+      </label>
+    </div>
+  `;
+  document.getElementById('modalFooter').innerHTML = `
+    <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="submitResponse('${id}')">Send Response</button>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function submitResponse(id) {
+  const text = document.getElementById('responseText').value;
+  const newStatus = document.getElementById('newStatus').value;
+  if (!text) { showToast('Please enter a response message', 'error'); return; }
+
+  // Update locally
+  const c = complaints.find(x => x.id === id);
+  if (c) c.status = newStatus;
+
+  // Try API
+  fetch('http://localhost:5000/api/complaints/' + id, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: newStatus, response: text })
+  }).catch(() => {});
+
+  closeModal();
+  renderTable();
+  showToast('Response sent to student', 'success');
+}
+
+function resolveComplaint(id) {
+  const c = complaints.find(x => x.id === id);
+  if (c) c.status = 'resolved';
+  fetch('http://localhost:5000/api/complaints/' + id, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: 'resolved' })
+  }).catch(() => {});
+  renderTable();
+  showToast('Complaint marked as resolved', 'success');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function exportData() {
+  const csv = ['ID,Title,Student,Category,Priority,Status,Date', ...filtered.map(c =>
+    `${c.id},"${c.title}",${c.student},${c.category},${c.priority},${c.status},${c.date}`
+  )].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'complaints_export.csv';
+  a.click();
+  showToast('Exported as CSV', 'success');
+}
+
+function statusLabel(s) {
+  return { pending:'Pending', 'in-progress':'In Progress', resolved:'Resolved', open:'Open', closed:'Closed' }[s] || s;
+}
+
+function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+
+function showToast(msg, type = '') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+renderTable();
+</script>
+</body>
+</html>

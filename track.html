@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track Complaint — CampusVoice</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .track-layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* SEARCH PANEL */
+  .search-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 84px;
+  }
+
+  .search-panel-header {
+    background: var(--navy);
+    padding: 20px 22px;
+  }
+
+  .search-panel-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 4px;
+  }
+
+  .search-panel-sub { font-size: 12px; color: rgba(255,255,255,0.5); }
+
+  .search-panel-body { padding: 20px 22px; }
+
+  /* COMPLAINT LIST (left) */
+  .complaint-list-scroll {
+    max-height: 520px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .c-list-item {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.18s;
+    background: var(--surface2);
+  }
+
+  .c-list-item:hover { border-color: var(--border-mid); background: var(--surface); }
+  .c-list-item.active { border-color: var(--navy); background: var(--navy-muted); }
+
+  .c-list-id {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-family: var(--font-display);
+    margin-bottom: 5px;
+  }
+
+  .c-list-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .c-list-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* DETAIL PANEL */
+  .detail-panel {
+    display: none;
+  }
+
+  .detail-panel.visible { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* DETAIL CARD */
+  .detail-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .detail-card-header {
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .detail-id {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-family: var(--font-display);
+    margin-bottom: 6px;
+  }
+
+  .detail-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+
+  .detail-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .tag {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-mid);
+  }
+
+  .detail-card-body { padding: 24px 28px; }
+
+  .detail-section-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .detail-desc {
+    font-size: 14px;
+    color: var(--text-mid);
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+
+  .detail-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+
+  .dmg-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+  .dmg-val { font-size: 14px; font-weight: 600; color: var(--navy); }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 24px; }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 6px; bottom: 6px;
+    width: 2px;
+    background: var(--border);
+  }
+
+  .tl-item {
+    position: relative;
+    margin-bottom: 24px;
+  }
+
+  .tl-item:last-child { margin-bottom: 0; }
+
+  .tl-dot {
+    position: absolute;
+    left: -20px; top: 4px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    z-index: 1;
+  }
+
+  .tl-item.done .tl-dot { background: var(--green); border-color: var(--green); }
+  .tl-item.active .tl-dot { background: var(--navy); border-color: var(--navy); box-shadow: 0 0 0 4px rgba(26,39,68,0.1); }
+
+  .tl-date { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+
+  .tl-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+
+  .tl-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+  /* RESPONSE SECTION */
+  .response-box {
+    background: var(--navy-muted);
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+    margin-top: 16px;
+  }
+
+  .response-from { font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+  .response-text { font-size: 13px; color: var(--text-mid); line-height: 1.6; }
+
+  /* RATING */
+  .rating-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .star-row { display: flex; gap: 8px; margin: 12px 0; }
+
+  .star {
+    font-size: 28px;
+    cursor: pointer;
+    transition: transform 0.15s;
+    filter: grayscale(1);
+    opacity: 0.4;
+  }
+
+  .star:hover, .star.active { filter: grayscale(0); opacity: 1; transform: scale(1.15); }
+
+  /* EMPTY / SEARCH STATE */
+  .track-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .track-empty-icon { font-size: 56px; margin-bottom: 16px; opacity: 0.4; }
+  .track-empty-title { font-size: 18px; font-weight: 600; color: var(--text-mid); margin-bottom: 6px; }
+
+  @media (max-width: 900px) {
+    .track-layout { grid-template-columns: 1fr; }
+    .search-panel { position: static; }
+    .detail-meta-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="nav-logo" href="index.html">
+    <div class="nav-logo-mark">
+      <svg width="20" height="20" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+    </div>
+    <div class="nav-logo-text">CampusVoice<small>Complaint Portal</small></div>
+  </a>
+  <div class="nav-links">
+    <a class="nav-link" href="dashboard.html">Dashboard</a>
+    <a class="nav-link" href="submit.html">New Complaint</a>
+    <a class="nav-link active" href="track.html">Track Status</a>
+  </div>
+  <div class="nav-user">
+    <span style="font-size:13px;color:var(--text-muted)">Alex Johnson</span>
+    <div class="nav-avatar">AJ</div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <div class="page-eyebrow">Tracking Centre</div>
+    <div class="page-title">Track Your Complaints</div>
+    <div class="page-sub">Select a complaint to view full details, timeline, and admin responses.</div>
+  </div>
+
+  <div class="track-layout">
+    <!-- LEFT: LIST -->
+    <div class="search-panel">
+      <div class="search-panel-header">
+        <div class="search-panel-title">My Complaints</div>
+        <div class="search-panel-sub">7 complaints total</div>
+      </div>
+      <div class="search-panel-body">
+        <div class="form-group" style="margin-bottom:14px">
+          <input class="form-control" type="text" placeholder="Search by ID or keyword…" oninput="filterList(this.value)" style="font-size:13px;padding:9px 13px" />
+        </div>
+        <div class="complaint-list-scroll" id="complaintListLeft">
+          <!-- JS populated -->
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: DETAIL -->
+    <div>
+      <div class="track-empty" id="emptyState">
+        <div class="track-empty-icon">🔍</div>
+        <div class="track-empty-title">Select a complaint</div>
+        <p style="font-size:14px">Choose a complaint from the list to view its full details and progress timeline.</p>
+      </div>
+
+      <div class="detail-panel" id="detailPanel">
+        <!-- JS populated -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+const complaints = [
+  {
+    id: 'CV-2024-007',
+    title: 'Wi-Fi not working in Hostel Block D',
+    category: 'IT & Tech',
+    priority: 'high',
+    status: 'in-progress',
+    date: 'Dec 12, 2024',
+    dept: 'IT Department',
+    desc: 'The Wi-Fi has been completely non-functional in Hostel Block D since December 10th. All 40+ residents are affected. We cannot access study materials, submit assignments, or attend online lectures. The situation is severely impacting academic performance.',
+    location: 'Hostel Block D, All Floors',
+    timeline: [
+      { date: 'Dec 12, 9:00 AM', title: 'Complaint Submitted', desc: 'Your complaint was received and assigned ID CV-2024-007.', done: true },
+      { date: 'Dec 12, 11:30 AM', title: 'Assigned to Department', desc: 'Forwarded to IT Department for review.', done: true },
+      { date: 'Dec 13, 10:00 AM', title: 'Under Investigation', desc: 'IT team visited the hostel and identified a router fault on floor 3.', done: true, active: true },
+      { date: 'Expected Dec 15', title: 'Resolution Pending', desc: 'Replacement equipment ordered. Installation scheduled.', done: false },
+    ],
+    response: { from: 'IT Department — Mr. Ramesh Kumar', text: 'We have identified the issue as a faulty core router in Block D. Replacement equipment has been ordered and will be installed by December 15th. Interim solution: temporary Wi-Fi hotspot set up on Floor 1.' }
+  },
+  {
+    id: 'CV-2024-006',
+    title: 'Canteen food quality degraded significantly',
+    category: 'Canteen',
+    priority: 'medium',
+    status: 'pending',
+    date: 'Dec 10, 2024',
+    dept: 'Administration',
+    desc: 'Over the past two weeks, the quality of food served in the main canteen has deteriorated significantly. Food is often served cold, portions have reduced, and there have been two reported cases of food poisoning among classmates.',
+    location: 'Main Canteen, Ground Floor',
+    timeline: [
+      { date: 'Dec 10, 2:00 PM', title: 'Complaint Submitted', desc: 'Received and logged by the system.', done: true },
+      { date: 'Dec 11, 9:00 AM', title: 'Pending Review', desc: 'Awaiting assignment to Administration.', done: false, active: true },
+    ],
+    response: null
+  },
+  {
+    id: 'CV-2024-005',
+    title: 'Professor absent for 3 consecutive classes',
+    category: 'Academic',
+    priority: 'high',
+    status: 'in-progress',
+    date: 'Dec 8, 2024',
+    dept: 'CS Department',
+    desc: 'Prof. Sharma has been absent for CS301 (Data Structures) for three consecutive weeks without any substitute arrangement. No notices have been given. Students are falling behind syllabus coverage.',
+    location: 'Block A, Room 204',
+    timeline: [
+      { date: 'Dec 8', title: 'Complaint Submitted', desc: 'Logged and assigned complaint number.', done: true },
+      { date: 'Dec 9', title: 'Forwarded to HOD', desc: 'Sent to CS Department Head of Department.', done: true },
+      { date: 'Dec 10', title: 'Action Initiated', desc: 'HOD contacted professor and scheduled substitute.', done: true, active: true },
+    ],
+    response: { from: 'HOD Computer Science — Dr. Priya Menon', text: 'We acknowledge the issue. Prof. Sharma is on medical leave. Substitute faculty (Dr. Vinay) has been assigned starting Dec 14. Extra makeup classes will be scheduled on Saturdays.' }
+  },
+  {
+    id: 'CV-2024-004',
+    title: 'Sports equipment damaged in gymnasium',
+    category: 'Facilities',
+    priority: 'low',
+    status: 'resolved',
+    date: 'Dec 5, 2024',
+    dept: 'Sports Dept.',
+    desc: 'Several treadmills and weight machines in the gymnasium are broken. Two treadmills have been non-functional for over a month and one weight machine has a dangerous sharp edge.',
+    location: 'Gymnasium, Block C',
+    timeline: [
+      { date: 'Dec 5', title: 'Submitted', desc: 'Complaint received.', done: true },
+      { date: 'Dec 6', title: 'Inspection Done', desc: 'Sports dept. verified the damage.', done: true },
+      { date: 'Dec 9', title: 'Repaired & Resolved', desc: 'All equipment repaired. Dangerous machine replaced.', done: true, active: true },
+    ],
+    response: { from: 'Sports Department — Mr. Ajay Nair', text: 'All reported equipment has been repaired. The damaged weight machine has been replaced. Please rate your experience with this resolution.' },
+    resolved: true
+  },
+  {
+    id: 'CV-2024-003',
+    title: 'Library AC not working – 2nd floor',
+    category: 'Infrastructure',
+    priority: 'medium',
+    status: 'in-progress',
+    date: 'Dec 2, 2024',
+    dept: 'Maintenance',
+    desc: 'The air conditioning on the 2nd floor of the central library has not been working for 10 days. The room temperature makes it impossible to study. Multiple students have complained informally.',
+    location: 'Central Library, 2nd Floor',
+    timeline: [
+      { date: 'Dec 2', title: 'Submitted', desc: 'Complaint received.', done: true },
+      { date: 'Dec 4', title: 'Assigned to Maintenance', desc: 'Escalated to maintenance team.', done: true },
+      { date: 'Dec 12', title: 'Escalated', desc: 'Escalated to senior maintenance due to delay.', done: true, active: true },
+    ],
+    response: { from: 'Maintenance Dept.', text: 'The AC compressor has been faulty. Parts have been ordered. Expected resolution by this Friday.' }
+  },
+  {
+    id: 'CV-2024-002',
+    title: 'Scholarship portal login issue',
+    category: 'Academic',
+    priority: 'medium',
+    status: 'resolved',
+    date: 'Nov 28, 2024',
+    dept: 'Finance Dept.',
+    desc: 'Unable to log into the scholarship portal for over a week. Getting "Account not found" error despite correct credentials. Deadline for scholarship renewal is approaching.',
+    location: 'Online Portal',
+    timeline: [
+      { date: 'Nov 28', title: 'Submitted', desc: 'Received by system.', done: true },
+      { date: 'Nov 29', title: 'IT Team Notified', desc: 'Portal issue escalated to IT.', done: true },
+      { date: 'Dec 1', title: 'Resolved', desc: 'Database entry corrected. Login restored.', done: true, active: true },
+    ],
+    response: { from: 'Finance Department', text: 'Your account was incorrectly flagged during a system migration. The issue has been fixed. Please login again.' },
+    resolved: true
+  },
+  {
+    id: 'CV-2024-001',
+    title: 'Parking allotment issue for 3rd year students',
+    category: 'Admin',
+    priority: 'low',
+    status: 'pending',
+    date: 'Nov 20, 2024',
+    dept: 'Admin Office',
+    desc: '3rd year students were not allotted parking passes this semester. The admin office said passes are available online but the link is broken.',
+    location: 'Admin Block',
+    timeline: [
+      { date: 'Nov 20', title: 'Submitted', desc: 'Complaint logged.', done: true },
+      { date: 'Nov 22', title: 'Under Review', desc: 'Pending admin response.', done: false, active: true },
+    ],
+    response: null
+  },
+];
+
+let activeId = null;
+
+function renderList(list) {
+  const el = document.getElementById('complaintListLeft');
+  el.innerHTML = list.map(c => `
+    <div class="c-list-item ${activeId === c.id ? 'active' : ''}" onclick="showDetail('${c.id}')">
+      <div class="c-list-id">${c.id}</div>
+      <div class="c-list-title">${c.title}</div>
+      <div class="c-list-meta">
+        <span class="badge badge-${c.status}" style="font-size:11px">${statusLabel(c.status)}</span>
+        <span style="font-size:11px;color:var(--text-muted)">${c.date}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterList(q) {
+  const filtered = q ? complaints.filter(c =>
+    c.id.toLowerCase().includes(q.toLowerCase()) ||
+    c.title.toLowerCase().includes(q.toLowerCase()) ||
+    c.category.toLowerCase().includes(q.toLowerCase())
+  ) : complaints;
+  renderList(filtered);
+}
+
+function showDetail(id) {
+  activeId = id;
+  renderList(complaints);
+
+  const c = complaints.find(x => x.id === id);
+  if (!c) return;
+
+  document.getElementById('emptyState').style.display = 'none';
+  const panel = document.getElementById('detailPanel');
+  panel.classList.add('visible');
+
+  const priorityColors = { high: 'var(--red)', medium: 'var(--amber)', low: 'var(--green)' };
+  const priorityBg = { high: 'var(--red-light)', medium: 'var(--amber-light)', low: 'var(--green-light)' };
+
+  panel.innerHTML = `
+    <div class="detail-card">
+      <div class="detail-card-header">
+        <div>
+          <div class="detail-id">${c.id}</div>
+          <div class="detail-title">${c.title}</div>
+          <div class="detail-tags">
+            <span class="tag">🏷️ ${c.category}</span>
+            <span class="tag">🏢 ${c.dept}</span>
+            <span class="tag" style="background:${priorityBg[c.priority]};color:${priorityColors[c.priority]};border-color:transparent">● ${capitalize(c.priority)} Priority</span>
+          </div>
+        </div>
+        <span class="badge badge-${c.status}" style="flex-shrink:0">${statusLabel(c.status)}</span>
+      </div>
+      <div class="detail-card-body">
+        <div class="detail-meta-grid">
+          <div><div class="dmg-label">Submitted</div><div class="dmg-val">${c.date}</div></div>
+          <div><div class="dmg-label">Department</div><div class="dmg-val">${c.dept}</div></div>
+          <div><div class="dmg-label">Location</div><div class="dmg-val">${c.location}</div></div>
+        </div>
+
+        <div class="detail-section-title">Description</div>
+        <div class="detail-desc">${c.desc}</div>
+
+        ${c.response ? `
+          <div class="detail-section-title">Admin Response</div>
+          <div class="response-box">
+            <div class="response-from">💬 ${c.response.from}</div>
+            <div class="response-text">${c.response.text}</div>
+          </div>
+        ` : `
+          <div style="background:var(--amber-light);border:1px solid rgba(181,112,10,0.2);border-radius:var(--radius-sm);padding:14px 16px;font-size:13px;color:var(--amber);margin-top:4px">
+            ⏳ No response yet. The department has been notified and is reviewing your complaint.
+          </div>
+        `}
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <div class="detail-card-body">
+        <div class="detail-section-title">Progress Timeline</div>
+        <div class="timeline">
+          ${c.timeline.map(t => `
+            <div class="tl-item ${t.done ? 'done' : ''} ${t.active ? 'active' : ''}">
+              <div class="tl-dot"></div>
+              <div>
+                <div class="tl-date">${t.date}</div>
+                <div class="tl-title">${t.title}</div>
+                <div class="tl-desc">${t.desc}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+
+    ${c.resolved ? `
+      <div class="rating-card">
+        <div class="detail-section-title">Rate This Resolution</div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:0">How satisfied are you with how this complaint was handled?</p>
+        <div class="star-row" id="starRow">
+          ${[1,2,3,4,5].map(i => `<span class="star" onclick="rateStar(${i})" data-v="${i}">⭐</span>`).join('')}
+        </div>
+        <textarea class="form-control" placeholder="Add a comment (optional)…" style="margin-bottom:14px;min-height:80px"></textarea>
+        <button class="btn btn-primary btn-sm" onclick="submitRating()">Submit Feedback</button>
+      </div>
+    ` : `
+      <div style="display:flex;gap:12px">
+        <button class="btn btn-ghost btn-sm" onclick="showToast('Reminder sent to department', 'success')">📢 Send Reminder</button>
+        <a href="submit.html" class="btn btn-ghost btn-sm">➕ New Complaint</a>
+      </div>
+    `}
+  `;
+}
+
+function rateStar(n) {
+  document.querySelectorAll('.star').forEach((s, i) => {
+    s.classList.toggle('active', i < n);
+  });
+}
+
+function submitRating() {
+  showToast('Thank you for your feedback!', 'success');
+}
+
+function statusLabel(s) {
+  return { pending:'Pending', 'in-progress':'In Progress', resolved:'Resolved', open:'Open', closed:'Closed' }[s] || s;
+}
+
+function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+
+function showToast(msg, type = '') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// Init
+renderList(complaints);
+
+// Check for ID in URL
+const urlId = new URLSearchParams(location.search).get('id');
+if (urlId) showDetail(urlId);
+</script>
+</body>
+</html>

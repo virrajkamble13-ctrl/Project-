@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusVoice — College Complaint Management</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { overflow-x: hidden; }
+
+  .hero-section {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+  }
+
+  .hero-left {
+    background: var(--navy);
+    padding: 48px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left::before {
+    content: '';
+    position: absolute;
+    bottom: -100px; left: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(200,85,42,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-brand { display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; }
+
+  .hero-brand-mark {
+    width: 46px; height: 46px;
+    background: var(--accent);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .hero-brand-name {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .hero-brand-name small {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 10px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .hero-content { position: relative; z-index: 1; }
+
+  .hero-label {
+    display: inline-block;
+    background: rgba(200,85,42,0.25);
+    color: #f4a07a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 4vw, 52px);
+    font-weight: 700;
+    color: white;
+    line-height: 1.15;
+    margin-bottom: 20px;
+    letter-spacing: -0.5px;
+  }
+
+  .hero-title em { font-style: normal; color: #f4a07a; }
+
+  .hero-desc {
+    font-size: 16px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.7;
+    max-width: 380px;
+    margin-bottom: 40px;
+    font-weight: 300;
+  }
+
+  .hero-stats { display: flex; gap: 32px; }
+
+  .hero-stat-val {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .hero-stat-label { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+
+  .hero-footer {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: rgba(255,255,255,0.3);
+  }
+
+  .hero-footer a { color: rgba(255,255,255,0.5); text-decoration: none; }
+
+  .hero-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 56px;
+    background: var(--bg);
+  }
+
+  .login-card { width: 100%; max-width: 420px; }
+
+  .login-heading {
+    font-family: var(--font-display);
+    font-size: 28px; font-weight: 700;
+    color: var(--navy); margin-bottom: 6px;
+  }
+
+  .login-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 36px; }
+
+  .role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
+
+  .role-tab {
+    border: 1.5px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface);
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .role-tab:hover { border-color: var(--navy); }
+
+  .role-tab.active { border-color: var(--navy); background: var(--navy); }
+
+  .role-tab-icon {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-xs);
+    background: var(--navy-muted);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  .role-tab.active .role-tab-icon { background: rgba(255,255,255,0.15); }
+
+  .role-tab-label { font-size: 14px; font-weight: 600; color: var(--text); transition: color 0.2s; }
+  .role-tab.active .role-tab-label { color: white; }
+
+  .role-tab-desc { font-size: 11px; color: var(--text-muted); transition: color 0.2s; }
+  .role-tab.active .role-tab-desc { color: rgba(255,255,255,0.6); }
+
+  .divider { display: flex; align-items: center; gap: 12px; margin: 24px 0; }
+  .divider-line { flex: 1; height: 1px; background: var(--border); }
+  .divider-text { font-size: 12px; color: var(--text-muted); }
+
+  .register-link { text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-muted); }
+  .register-link a { color: var(--accent); font-weight: 600; text-decoration: none; }
+
+  .demo-note {
+    background: var(--accent-light);
+    border: 1px solid var(--accent-mid);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: var(--accent);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 900px) {
+    .hero-section { grid-template-columns: 1fr; }
+    .hero-left { display: none; }
+    .hero-right { padding: 40px 24px; min-height: 100vh; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero-section">
+  <div class="hero-left">
+    <div class="hero-brand">
+      <div class="hero-brand-mark">
+        <svg width="24" height="24" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <div class="hero-brand-name">CampusVoice<small>Complaint Management</small></div>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-label">Greenfield University</div>
+      <h1 class="hero-title">Your Voice<br><em>Deserves</em><br>to Be Heard</h1>
+      <p class="hero-desc">A transparent, structured platform for students to raise concerns and for administration to act — fast, fairly, and accountably.</p>
+      <div class="hero-stats">
+        <div><div class="hero-stat-val">94%</div><div class="hero-stat-label">Resolution rate</div></div>
+        <div><div class="hero-stat-val">48h</div><div class="hero-stat-label">Avg. response</div></div>
+        <div><div class="hero-stat-val">1.2k</div><div class="hero-stat-label">Issues resolved</div></div>
+      </div>
+    </div>
+
+    <div class="hero-footer">
+      <span>© 2024 Greenfield University</span><span>·</span>
+      <a href="#">Privacy</a><span>·</span><a href="#">Support</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="login-card">
+      <div class="login-heading">Welcome back</div>
+      <div class="login-sub">Sign in to your account to continue</div>
+
+      <div class="role-tabs">
+        <div class="role-tab active" onclick="setRole('student', this)">
+          <div class="role-tab-icon">🎓</div>
+          <div><div class="role-tab-label">Student</div><div class="role-tab-desc">Submit & track</div></div>
+        </div>
+        <div class="role-tab" onclick="setRole('admin', this)">
+          <div class="role-tab-icon">🏛️</div>
+          <div><div class="role-tab-label">Admin</div><div class="role-tab-desc">Manage complaints</div></div>
+        </div>
+      </div>
+
+      <div class="demo-note"><strong>Demo:</strong> Any email + password works. Student → Dashboard, Admin → Admin Panel.</div>
+
+      <div class="form-group">
+        <label class="form-label">University Email <span class="req">*</span></label>
+        <input class="form-control" type="email" placeholder="yourname@university.edu" id="emailInput" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password <span class="req">*</span></label>
+        <input class="form-control" type="password" placeholder="Enter your password" id="passInput" />
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;margin-bottom:20px">
+        <a href="#" style="font-size:13px;color:var(--accent);text-decoration:none;font-weight:500">Forgot password?</a>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px" onclick="handleLogin()">
+        Sign In
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+
+      <div class="divider"><div class="divider-line"></div><div class="divider-text">or</div><div class="divider-line"></div></div>
+
+      <button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="window.location='dashboard.html'">
+        Continue as Demo Student
+      </button>
+
+      <div class="register-link">New student? <a href="#">Request access</a></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  let currentRole = 'student';
+
+  function setRole(role, el) {
+    currentRole = role;
+    document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function handleLogin() {
+    const email = document.getElementById('emailInput').value;
+    const pass = document.getElementById('passInput').value;
+    if (!email || !pass) { showToast('Please fill in all fields', 'error'); return; }
+    showToast('Signing you in…');
+    setTimeout(() => {
+      window.location.href = currentRole === 'admin' ? 'admin.html' : 'dashboard.html';
+    }, 700);
+  }
+
+  function showToast(msg, type = '') {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    t.innerHTML = `<span>${msg}</span>`;
+    c.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+</script>
+</body>
+</html>

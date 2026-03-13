@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — CampusVoice</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .topnav { background: var(--surface); }
+
+  /* WELCOME BAND */
+  .welcome-band {
+    background: var(--navy);
+    padding: 32px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .welcome-band::before {
+    content: '';
+    position: absolute;
+    right: -80px; top: -80px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(200,85,42,0.2) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .welcome-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+
+  .welcome-text h2 {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 4px;
+  }
+
+  .welcome-text p { font-size: 14px; color: rgba(255,255,255,0.55); }
+
+  /* STAT CARDS */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s;
+  }
+
+  .stat-card:hover { box-shadow: var(--shadow-md); }
+
+  .stat-icon {
+    width: 46px; height: 46px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .stat-val {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+
+  /* GRID LAYOUT */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 24px;
+  }
+
+  /* SECTION TITLE */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  /* COMPLAINT LIST */
+  .complaint-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .complaint-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow-sm);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .complaint-item:hover {
+    border-color: var(--border-mid);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+
+  .complaint-num {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--bg2);
+    padding: 4px 10px;
+    border-radius: var(--radius-xs);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .complaint-body { flex: 1; min-width: 0; }
+
+  .complaint-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .complaint-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+
+  .complaint-meta span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .complaint-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .complaint-date { font-size: 11px; color: var(--text-muted); }
+
+  /* PRIORITY DOT */
+  .priority-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+
+  .priority-high { background: var(--red); }
+  .priority-medium { background: var(--amber); }
+  .priority-low { background: var(--green); }
+
+  /* SIDEBAR */
+  .sidebar-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .sidebar-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* QUICK ACTIONS */
+  .quick-action {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.15s;
+    text-decoration: none;
+    color: inherit;
+    margin-bottom: 4px;
+  }
+
+  .quick-action:hover { background: var(--navy-muted); }
+
+  .qa-icon {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+
+  .qa-label { font-size: 14px; font-weight: 500; color: var(--navy); }
+  .qa-sub { font-size: 11px; color: var(--text-muted); }
+
+  /* CATEGORY BARS */
+  .cat-row { margin-bottom: 14px; }
+  .cat-label-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .cat-label { font-size: 13px; color: var(--text-mid); }
+  .cat-count { font-size: 13px; font-weight: 600; color: var(--navy); }
+  .cat-bar { height: 6px; background: var(--bg2); border-radius: 3px; overflow: hidden; }
+  .cat-fill { height: 100%; border-radius: 3px; background: var(--navy); transition: width 0.8s cubic-bezier(0.16,1,0.3,1); }
+
+  /* NOTICE BANNER */
+  .notice-banner {
+    background: var(--accent-light);
+    border: 1px solid var(--accent-mid);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 24px;
+  }
+
+  .notice-icon { font-size: 18px; flex-shrink: 0; }
+  .notice-text { font-size: 13px; color: var(--accent); line-height: 1.5; }
+  .notice-text strong { font-weight: 700; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-icon { font-size: 48px; margin-bottom: 14px; opacity: 0.5; }
+  .empty-title { font-size: 16px; font-weight: 600; color: var(--text-mid); margin-bottom: 6px; }
+  .empty-sub { font-size: 14px; }
+
+  @media (max-width: 960px) {
+    .dash-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .welcome-band { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="nav-logo" href="index.html">
+    <div class="nav-logo-mark">
+      <svg width="20" height="20" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+    </div>
+    <div class="nav-logo-text">CampusVoice<small>Complaint Portal</small></div>
+  </a>
+  <div class="nav-links">
+    <a class="nav-link active" href="dashboard.html">Dashboard</a>
+    <a class="nav-link" href="submit.html">New Complaint</a>
+    <a class="nav-link" href="track.html">Track Status</a>
+  </div>
+  <div class="nav-user">
+    <span style="font-size:13px;color:var(--text-muted)">Alex Johnson</span>
+    <div class="nav-avatar">AJ</div>
+  </div>
+</nav>
+
+<div class="welcome-band">
+  <div class="welcome-inner">
+    <div class="welcome-text">
+      <h2>Good morning, Alex 👋</h2>
+      <p>CS Department · Roll No. CS2021047 · Last login: Today at 9:14 AM</p>
+    </div>
+    <a class="btn btn-accent" href="submit.html">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      Submit Complaint
+    </a>
+  </div>
+</div>
+
+<div class="page-wrap">
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:var(--navy-muted)">📋</div>
+      <div><div class="stat-val">7</div><div class="stat-label">Total Submitted</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:var(--amber-light)">⏳</div>
+      <div><div class="stat-val">2</div><div class="stat-label">Pending Review</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(0,100,200,0.1)">🔄</div>
+      <div><div class="stat-val">3</div><div class="stat-label">In Progress</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:var(--green-light)">✅</div>
+      <div><div class="stat-val">2</div><div class="stat-label">Resolved</div></div>
+    </div>
+  </div>
+
+  <!-- NOTICE -->
+  <div class="notice-banner">
+    <div class="notice-icon">📢</div>
+    <div class="notice-text">
+      <strong>Update:</strong> Your complaint #CV-2024-003 regarding "Library AC not working" has been escalated to maintenance. Expected resolution by Friday.
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <!-- MAIN CONTENT -->
+    <div>
+      <div class="section-head">
+        <div class="section-title">My Complaints</div>
+        <a href="track.html" class="btn btn-ghost btn-sm">View All →</a>
+      </div>
+
+      <div class="complaint-list" id="complaintList">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div>
+      <div class="sidebar-card">
+        <div class="sidebar-title">Quick Actions</div>
+        <a class="quick-action" href="submit.html">
+          <div class="qa-icon" style="background:var(--accent-light)">✍️</div>
+          <div><div class="qa-label">New Complaint</div><div class="qa-sub">Submit a new issue</div></div>
+        </a>
+        <a class="quick-action" href="track.html">
+          <div class="qa-icon" style="background:rgba(0,100,200,0.1)">🔍</div>
+          <div><div class="qa-label">Track Status</div><div class="qa-sub">Check complaint progress</div></div>
+        </a>
+        <a class="quick-action" href="#">
+          <div class="qa-icon" style="background:var(--green-light)">📞</div>
+          <div><div class="qa-label">Contact Admin</div><div class="qa-sub">Reach out directly</div></div>
+        </a>
+        <a class="quick-action" href="#">
+          <div class="qa-icon" style="background:var(--amber-light)">📄</div>
+          <div><div class="qa-label">View Guidelines</div><div class="qa-sub">Complaint policies</div></div>
+        </a>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-title">By Category</div>
+        <div id="categoryBars"></div>
+      </div>
+
+      <div class="sidebar-card" style="background:var(--navy);border-color:var(--navy)">
+        <div style="font-size:13px;font-weight:700;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px">Helpdesk</div>
+        <p style="font-size:13px;color:rgba(255,255,255,0.7);line-height:1.6;margin-bottom:16px">Can't find an answer? Reach our student support team directly.</p>
+        <a href="mailto:support@university.edu" class="btn btn-accent btn-sm" style="width:100%;justify-content:center">📧 Email Support</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+const complaints = [
+  { id:'CV-2024-007', title:'Wi-Fi not working in Hostel Block D', category:'Infrastructure', priority:'high', status:'in-progress', date:'Dec 12, 2024', dept:'IT Department' },
+  { id:'CV-2024-006', title:'Canteen food quality degraded significantly', category:'Canteen', priority:'medium', status:'pending', date:'Dec 10, 2024', dept:'Administration' },
+  { id:'CV-2024-005', title:'Professor absent for 3 consecutive classes', category:'Academic', priority:'high', status:'in-progress', date:'Dec 8, 2024', dept:'CS Department' },
+  { id:'CV-2024-004', title:'Sports equipment damaged in gymnasium', category:'Facilities', priority:'low', status:'resolved', date:'Dec 5, 2024', dept:'Sports Dept.' },
+  { id:'CV-2024-003', title:'Library AC not working – 2nd floor', category:'Infrastructure', priority:'medium', status:'in-progress', date:'Dec 2, 2024', dept:'Maintenance' },
+  { id:'CV-2024-002', title:'Scholarship portal login issue', category:'Academic', priority:'medium', status:'resolved', date:'Nov 28, 2024', dept:'Finance Dept.' },
+  { id:'CV-2024-001', title:'Parking allotment issue for 3rd year students', category:'Admin', priority:'low', status:'pending', date:'Nov 20, 2024', dept:'Admin Office' },
+];
+
+const statusLabels = { pending:'Pending', 'in-progress':'In Progress', resolved:'Resolved', open:'Open', closed:'Closed' };
+const priorityClass = { high:'priority-high', medium:'priority-medium', low:'priority-low' };
+
+function renderComplaints() {
+  const list = document.getElementById('complaintList');
+  list.innerHTML = complaints.map(c => `
+    <a class="complaint-item" href="track.html?id=${c.id}">
+      <div class="priority-dot ${priorityClass[c.priority]}"></div>
+      <div class="complaint-num">${c.id}</div>
+      <div class="complaint-body">
+        <div class="complaint-title">${c.title}</div>
+        <div class="complaint-meta">
+          <span>🏷️ ${c.category}</span>
+          <span>🏢 ${c.dept}</span>
+        </div>
+      </div>
+      <div class="complaint-right">
+        <span class="badge badge-${c.status}">${statusLabels[c.status]}</span>
+        <span class="complaint-date">${c.date}</span>
+      </div>
+    </a>
+  `).join('');
+}
+
+function renderCategoryBars() {
+  const cats = {};
+  complaints.forEach(c => { cats[c.category] = (cats[c.category] || 0) + 1; });
+  const max = Math.max(...Object.values(cats));
+  const colors = { Infrastructure:'#1a2744', Academic:'#c8552a', Canteen:'#2a7d55', Facilities:'#b5700a', Admin:'#0064c8' };
+
+  document.getElementById('categoryBars').innerHTML = Object.entries(cats).map(([k, v]) => `
+    <div class="cat-row">
+      <div class="cat-label-row"><span class="cat-label">${k}</span><span class="cat-count">${v}</span></div>
+      <div class="cat-bar"><div class="cat-fill" data-w="${(v/max*100).toFixed(0)}%" style="width:0%;background:${colors[k]||'var(--navy)'}"></div></div>
+    </div>
+  `).join('');
+
+  setTimeout(() => {
+    document.querySelectorAll('.cat-fill').forEach(el => { el.style.width = el.dataset.w; });
+  }, 100);
+}
+
+renderComplaints();
+renderCategoryBars();
+</script>
+</body>
+</html>
