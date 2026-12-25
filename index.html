@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -133,46 +134,6 @@
 
   .login-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 36px; }
 
-  .role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
-
-  .role-tab {
-    border: 1.5px solid var(--border-mid);
-    border-radius: var(--radius-sm);
-    padding: 14px 16px;
-    cursor: pointer;
-    transition: all 0.2s;
-    background: var(--surface);
-    display: flex; align-items: center; gap: 12px;
-  }
-
-  .role-tab:hover { border-color: var(--navy); }
-
-  .role-tab.active { border-color: var(--navy); background: var(--navy); }
-
-  .role-tab-icon {
-    width: 36px; height: 36px;
-    border-radius: var(--radius-xs);
-    background: var(--navy-muted);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px; flex-shrink: 0;
-    transition: background 0.2s;
-  }
-
-  .role-tab.active .role-tab-icon { background: rgba(255,255,255,0.15); }
-
-  .role-tab-label { font-size: 14px; font-weight: 600; color: var(--text); transition: color 0.2s; }
-  .role-tab.active .role-tab-label { color: white; }
-
-  .role-tab-desc { font-size: 11px; color: var(--text-muted); transition: color 0.2s; }
-  .role-tab.active .role-tab-desc { color: rgba(255,255,255,0.6); }
-
-  .divider { display: flex; align-items: center; gap: 12px; margin: 24px 0; }
-  .divider-line { flex: 1; height: 1px; background: var(--border); }
-  .divider-text { font-size: 12px; color: var(--text-muted); }
-
-  .register-link { text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-muted); }
-  .register-link a { color: var(--accent); font-weight: 600; text-decoration: none; }
-
   .demo-note {
     background: var(--accent-light);
     border: 1px solid var(--accent-mid);
@@ -205,101 +166,27 @@
     </div>
 
     <div class="hero-content">
-      <div class="hero-label">Greenfield University</div>
+      <div class="hero-label">Demo project · Fictional university</div>
       <h1 class="hero-title">Your Voice<br><em>Deserves</em><br>to Be Heard</h1>
       <p class="hero-desc">A transparent, structured platform for students to raise concerns and for administration to act — fast, fairly, and accountably.</p>
-      <div class="hero-stats">
-        <div><div class="hero-stat-val">94%</div><div class="hero-stat-label">Resolution rate</div></div>
-        <div><div class="hero-stat-val">48h</div><div class="hero-stat-label">Avg. response</div></div>
-        <div><div class="hero-stat-val">1.2k</div><div class="hero-stat-label">Issues resolved</div></div>
-      </div>
     </div>
 
-    <div class="hero-footer">
-      <span>© 2024 Greenfield University</span><span>·</span>
-      <a href="#">Privacy</a><span>·</span><a href="#">Support</a>
-    </div>
+    <div class="hero-footer">Student demo project</div>
   </div>
 
   <div class="hero-right">
     <div class="login-card">
-      <div class="login-heading">Welcome back</div>
-      <div class="login-sub">Sign in to your account to continue</div>
+      <div class="login-sub" style="margin-bottom:8px;font-weight:700">CampusVoice</div>
+      <div class="login-heading">Try the demo</div>
+      <div class="login-sub">Choose a view. No account or password needed.</div>
 
-      <div class="role-tabs">
-        <div class="role-tab active" onclick="setRole('student', this)">
-          <div class="role-tab-icon">🎓</div>
-          <div><div class="role-tab-label">Student</div><div class="role-tab-desc">Submit & track</div></div>
-        </div>
-        <div class="role-tab" onclick="setRole('admin', this)">
-          <div class="role-tab-icon">🏛️</div>
-          <div><div class="role-tab-label">Admin</div><div class="role-tab-desc">Manage complaints</div></div>
-        </div>
-      </div>
+      <div class="demo-note"><strong>Student project.</strong> The university, people and data are fictional. Please don't enter real personal details.</div>
 
-      <div class="demo-note"><strong>Demo:</strong> Any email + password works. Student → Dashboard, Admin → Admin Panel.</div>
-
-      <div class="form-group">
-        <label class="form-label">University Email <span class="req">*</span></label>
-        <input class="form-control" type="email" placeholder="yourname@university.edu" id="emailInput" />
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Password <span class="req">*</span></label>
-        <input class="form-control" type="password" placeholder="Enter your password" id="passInput" />
-      </div>
-
-      <div style="display:flex;justify-content:flex-end;margin-bottom:20px">
-        <a href="#" style="font-size:13px;color:var(--accent);text-decoration:none;font-weight:500">Forgot password?</a>
-      </div>
-
-      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px" onclick="handleLogin()">
-        Sign In
-        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-      </button>
-
-      <div class="divider"><div class="divider-line"></div><div class="divider-text">or</div><div class="divider-line"></div></div>
-
-      <button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="window.location='dashboard.html'">
-        Continue as Demo Student
-      </button>
-
-      <div class="register-link">New student? <a href="#">Request access</a></div>
+      <a class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;margin-bottom:12px" href="dashboard.html">Enter as Demo Student</a>
+      <a class="btn btn-ghost" style="width:100%;justify-content:center;padding:14px" href="admin.html">Enter as Demo Admin</a>
     </div>
   </div>
 </div>
 
-<div class="toast-container" id="toastContainer"></div>
-
-<script>
-  let currentRole = 'student';
-
-  function setRole(role, el) {
-    currentRole = role;
-    document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
-    el.classList.add('active');
-  }
-
-  function handleLogin() {
-    const email = document.getElementById('emailInput').value;
-    const pass = document.getElementById('passInput').value;
-    if (!email || !pass) { showToast('Please fill in all fields', 'error'); return; }
-    showToast('Signing you in…');
-    setTimeout(() => {
-      window.location.href = currentRole === 'admin' ? 'admin.html' : 'dashboard.html';
-    }, 700);
-  }
-
-  function showToast(msg, type = '') {
-    const c = document.getElementById('toastContainer');
-    const t = document.createElement('div');
-    t.className = `toast ${type}`;
-    t.innerHTML = `<span>${msg}</span>`;
-    c.appendChild(t);
-    setTimeout(() => t.remove(), 3000);
-  }
-
-  document.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
-</script>
 </body>
 </html>
